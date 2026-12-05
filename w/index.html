@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A wish list · OurDot</title>
+<!-- Shared wish lists are private links: never listed by search engines, never previewed with the list's contents. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A wish list shared from OurDot, the safe family app.">
+<meta property="og:title" content="A wish list from OurDot">
+<meta property="og:description" content="Open the link to see the wishes. No app needed.">
+<meta property="og:image" content="https://ourdot.app/assets/og.png">
+<meta name="theme-color" content="#F6F2FF">
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=41c6033f">
+<style>
+  .wl { max-width: 640px; margin: 0 auto; padding: 24px 20px 64px; }
+  .wl h1 { font-family: var(--display); font-size: 34px; line-height: 1.15; margin: 8px 0 4px; letter-spacing: -.5px; }
+  .wl .sub { color: var(--muted); margin: 0 0 18px; }
+  .wl .item { background: var(--white); border-radius: 20px; padding: 16px 18px; margin: 12px 0; box-shadow: 0 2px 10px rgba(22,21,43,.06); }
+  .wl .item h2 { font-size: 19px; margin: 0; line-height: 1.3; }
+  .wl .item p { margin: 6px 0 0; }
+  .wl .meta { color: var(--muted); font-size: 15px; }
+  .wl .acts { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .wl .taken { color: var(--muted); font-weight: 700; }
+  .wl .mine { color: #0B4F44; font-weight: 700; }
+  .wl .btn.small { min-height: 42px; padding: 0 18px; font-size: 15px; }
+  .wl .btn.soft { background: var(--violet-soft); color: var(--violet-text); }
+  .wl .linkbtn { background: none; border: 0; color: var(--violet-text); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+  .wl .note { background: var(--yellow-soft); border-radius: 16px; padding: 12px 16px; margin: 16px 0; font-size: 15px; }
+  .wl .get { background: var(--violet-soft); border-radius: 22px; padding: 18px; margin-top: 28px; }
+  .wl .get h2 { font-family: var(--display); font-size: 22px; margin: 0 0 6px; }
+  .wl .stores { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .wl .center { text-align: center; padding: 48px 0; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="OurDot home"><span class="mark" aria-hidden="true"></span>OurDot</a></div></header>
+<main id="main" class="wl">
+  <div id="app"><p class="center">Opening the wish list…</p></div>
+  <section class="get" aria-labelledby="get-h">
+    <h2 id="get-h">Made with OurDot</h2>
+    <p>OurDot is a private, invite-only app where families share photos, wish lists and more, with no strangers and no ads. You don’t need it to see this list.</p>
+    <div class="stores">
+      <a class="btn dark small" href="https://apps.apple.com/us/app/ourdot/id6829948875" rel="noopener">Get it on the App Store</a>
+      <a class="btn white small" href="https://play.google.com/store/apps/details?id=com.madcapassociates.ourdot" rel="noopener">Get it on Google Play</a>
+      <a class="btn white small" href="/">What is OurDot?</a>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var URL_ = 'https://smxtwuogtjeqnxjmghbr.supabase.co', KEY = 'sb_publishable_iHZu1lmEwIqujy75-NyBhw_N02gj38E';
+  var token = (location.hash || '').replace(/^#/, '').trim().toLowerCase();
+  var app = document.getElementById('app');
+  var shopping = false, data = null, mine = {};
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function safeUrl(u) { return /^https:\/\/\S+$/.test(u || '') ? u : null; }
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  // A random code kept only in this browser, so only this browser can undo its "I'm getting this".
+  function secret() {
+    var k = 'ourdot.wish.' + token.slice(0, 16), s = null;
+    try { s = localStorage.getItem(k); } catch (e) {}
+    if (!s) {
+      var a = new Uint8Array(24); crypto.getRandomValues(a);
+      s = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem(k, s); } catch (e) {}
+    }
+    return s;
+  }
+  function rpc(name, body) {
+    return fetch(URL_ + '/rest/v1/rpc/' + name, {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+  function gone() {
+    app.innerHTML = '<div class="center"><h1>This wish list isn’t shared anymore</h1><p class="sub">The link may have been turned off, or it isn’t complete. Ask the person who sent it for a new one.</p></div>';
+  }
+  function fmtDate(d) { try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); } catch (e) { return d; } }
+  function render() {
+    var d = data, h = '';
+    document.title = d.title + ' · OurDot';
+    h += '<span class="eyebrow">' + esc(d.first_name) + '’s wish list</span>';
+    h += '<h1>' + esc(d.title) + '</h1>';
+    h += '<p class="sub">' + (d.event_date ? esc(fmtDate(d.event_date)) + ' · ' : '') + d.items.length + (d.items.length === 1 ? ' wish' : ' wishes') + '</p>';
+    if (!shopping) {
+      h += '<div class="note">Getting a gift? <button class="linkbtn" id="shop">Show what’s already taken</button> so nobody doubles up.<br><span class="meta">If this is your own list, skip this to keep the surprise.</span></div>';
+    } else {
+      h += '<div class="note">Tap “I’m getting this” on the gift you’ll give. ' + esc(d.first_name) + ' won’t see who. You don’t need to sign in, and nothing about you is saved.</div>';
+    }
+    if (!d.items.length) h += '<p class="meta">No wishes yet.</p>';
+    d.items.forEach(function (it) {
+      var url = safeUrl(it.url);
+      h += '<article class="item"><h2>' + (it.love_it ? '💜 ' : '') + esc(it.title) + '</h2>';
+      if (it.author) h += '<p class="meta">by ' + esc(it.author) + '</p>';
+      if (it.note) h += '<p>' + esc(it.note) + '</p>';
+      if (it.shop_name) h += '<p class="meta">From ' + esc(it.shop_name) + '</p>';
+      h += '<div class="acts">';
+      if (url) h += '<a class="btn soft small" href="' + esc(url) + '" rel="noopener noreferrer nofollow" target="_blank">See it at ' + esc(host(url)) + '</a>';
+      if (shopping) {
+        if (mine[it.id]) h += '<span class="mine">🎁 You’re getting this</span> <button class="linkbtn" data-undo="' + esc(it.id) + '">Undo</button>';
+        else if (it.taken) h += '<span class="taken">🎁 Someone’s getting this</span>';
+        else h += '<button class="btn dark small" data-claim="' + esc(it.id) + '">I’m getting this</button>';
+      }
+      h += '</div></article>';
+    });
+    app.innerHTML = h;
+    var b = document.getElementById('shop');
+    if (b) b.onclick = function () { shopping = true; load(); };
+    Array.prototype.forEach.call(app.querySelectorAll('[data-claim]'), function (el) {
+      el.onclick = function () {
+        el.disabled = true;
+        rpc('guest_claim_wish', { t: token, item: el.getAttribute('data-claim'), secret: secret() }).then(function (r) {
+          if (r === 'gone') return gone();
+          if (r === 'busy') alert('Lots of wishes were just marked on this list. Try again in a little while.');
+          if (r === 'taken') alert('Someone just said they’re getting that one.');
+          load();
+        }).catch(function () { el.disabled = false; alert('That didn’t go through. Check your connection and try again.'); });
+      };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('[data-undo]'), function (el) {
+      el.onclick = function () { rpc('guest_unclaim_wish', { t: token, item: el.getAttribute('data-undo'), secret: secret() }).then(load).catch(load); };
+    });
+  }
+  function load() {
+    if (!/^[0-9a-f]{64}$/.test(token)) return gone();
+    Promise.all([
+      rpc('public_wish_list', { t: token, show_taken: shopping }),
+      shopping ? rpc('guest_my_claims', { t: token, secret: secret() }) : Promise.resolve([]),
+    ]).then(function (r) {
+      if (!r[0]) return gone();
+      data = r[0];
+      mine = {};
+      (r[1] || []).forEach(function (x) { mine[typeof x === 'string' ? x : x.guest_my_claims] = true; });
+      render();
+    }).catch(function () { app.innerHTML = '<div class="center"><h1>Couldn’t open the wish list</h1><p class="sub">Check your connection and reload the page.</p></div>'; });
+  }
+  window.addEventListener('hashchange', function () { token = (location.hash || '').replace(/^#/, '').trim().toLowerCase(); load(); });
+  load();
+})();
+</script>
+</body>
+</html>

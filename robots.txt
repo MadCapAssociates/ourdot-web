@@ -4,6 +4,7 @@ User-agent: *
 Allow: /
 Disallow: /app/
 Disallow: /not-found/
+Disallow: /w/
 
 # Named so there's no doubt: search and AI assistants may read and cite the public site.
 User-agent: Googlebot
@@ -20,5 +21,6 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /app/
 Disallow: /not-found/
+Disallow: /w/
 
 Sitemap: https://ourdot.app/sitemap.xml
